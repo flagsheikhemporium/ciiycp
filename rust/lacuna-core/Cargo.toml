@@ -1,0 +1,23 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "lacuna-core"
+description = "Performance-critical kernels for Lacuna."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[lib]
+name = "lacuna_core"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+criterion = "0.7"
+
+[[bench]]
+name = "kernels"
+harness = false

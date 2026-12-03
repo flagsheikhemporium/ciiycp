@@ -1,0 +1,143 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[build-system]
+requires = ["maturin>=1.9,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "lacuna-quant"
+version = "0.14.3"
+description = "Open-source quantitative research validation for finding where alpha breaks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = [
+  "backtesting",
+  "finance",
+  "quantitative-research",
+  "statistics",
+  "validation",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Rust",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=2.0",
+  "polars>=1.30",
+]
+
+[project.urls]
+Changelog = "https://github.com/eyenoticeall/Lacuna/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/eyenoticeall/Lacuna/tree/main/docs"
+Issues = "https://github.com/eyenoticeall/Lacuna/issues"
+Repository = "https://github.com/eyenoticeall/Lacuna"
+
+[project.optional-dependencies]
+statistics = ["scipy>=1.15"]
+report = ["jinja2>=3.1", "plotly>=6.0"]
+pandas = ["pandas>=2.2", "pyarrow>=19"]
+ml = ["scikit-learn>=1.6"]
+duckdb = ["duckdb>=1.3", "pyarrow>=19"]
+all = [
+  "duckdb>=1.3",
+  "jinja2>=3.1",
+  "pandas>=2.2",
+  "plotly>=6.0",
+  "pyarrow>=19",
+  "scikit-learn>=1.6",
+  "scipy>=1.15",
+]
+
+[project.scripts]
+lacuna = "lacuna.cli:main"
+
+[dependency-groups]
+dev = [
+  "hatchling>=1.27",
+  "hypothesis>=6.130",
+  "jsonschema>=4.23",
+  "maturin>=1.9,<2.0",
+  "mypy>=1.15",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.11",
+]
+docs = ["mkdocs-material>=9.6"]
+browser-qa = ["playwright==1.55.0"]
+
+[tool.maturin]
+manifest-path = "rust/lacuna-python/Cargo.toml"
+python-source = "python"
+module-name = "lacuna._native"
+bindings = "pyo3"
+strip = true
+include = [
+  { path = "CHANGELOG.md", format = "sdist" },
+  { path = "LICENSE", format = "sdist" },
+  { path = "schemas/**/*", format = "sdist" },
+]
+# Release and CI tooling, not runtime: it stays in the repository and the source
+# distribution, and is run from a source checkout by the migration-benchmark script.
+exclude = [
+  { path = "python/lacuna/_migration_benchmark.py", format = "wheel" },
+]
+
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "Cargo.toml" },
+  { file = "rust/**/*.toml" },
+  { file = "rust/**/*.rs" },
+  { file = "python/**/*.py" },
+]
+
+[tool.uv.workspace]
+members = ["extensions/lacuna-options"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["python", "tests"]
+extend-exclude = ["LACUNA_TECHNICAL_SPEC.md"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["python/lacuna"]
+
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["jinja2", "plotly", "plotly.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["lacuna"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
